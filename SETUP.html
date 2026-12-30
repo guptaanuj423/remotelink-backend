@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"
+  />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RemoteLink · Railway setup</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f2f5fb;
+      color: #112348;
+      font:
+        16px/1.56 system-ui,
+        sans-serif;
+    }
+    main {
+      max-width: 720px;
+      margin: 32px auto;
+      padding: 0 18px;
+    }
+    header {
+      background: #0c1d40;
+      color: white;
+      border-radius: 20px;
+      padding: 24px 28px;
+    }
+    b {
+      color: #193fc9;
+    }
+    header span {
+      font-size: 12px;
+      color: #9dcaff;
+      letter-spacing: 2px;
+      font-weight: 700;
+    }
+    h1 {
+      margin: 3px 0;
+      font-size: 30px;
+      line-height: 1.3;
+    }
+    h2 {
+      font-size: 19px;
+      margin: 0;
+    }
+    p {
+      margin: 8px 0 12px;
+    }
+    header p {
+      color: #d4e1ff;
+      margin-bottom: 0;
+    }
+    section {
+      margin-top: 14px;
+      background: #fff;
+      border-radius: 18px;
+      border: 1px solid #dde5f2;
+      padding: 21px 25px;
+    }
+    button,
+    input,
+    textarea {
+      padding: 12px 15px;
+      border: 1px solid #c6d4ec;
+      border-radius: 9px;
+      font: inherit;
+    }
+    button {
+      cursor: pointer;
+      min-height: 46px;
+      color: white;
+      background: #204de4;
+      border: 0;
+      font-weight: 650;
+    }
+    input,
+    textarea {
+      width: 100%;
+      margin: 6px 0 12px;
+    }
+    label,
+    small {
+      font-size: 14px;
+    }
+    textarea,
+    code {
+      font: 14px/1.5 monospace;
+      background: #f4f7fd;
+      overflow-wrap: anywhere;
+    }
+    output {
+      display: block;
+      color: #12684f;
+      font-weight: 600;
+      margin-top: 6px;
+      overflow-wrap: anywhere;
+    }
+    small {
+      display: block;
+      color: #5a6888;
+    }
+  </style>
+  <main>
+    <header>
+      <span>REMOTELINK &nbsp; / &nbsp; LOCAL SETUP</span>
+      <h1>Railway par backend setup</h1>
+      <p>
+        Yeh page offline chalta hai. Isme password, card ya API key enter karne ki zaroorat nahi hai.
+      </p>
+    </header>
+    <section>
+      <h2>1 &nbsp; Project aur database</h2>
+      <p>
+        Railway mein <b>Free ($0)</b> check karein. Empty Project banayein aur usme MongoDB add karein.
+        Database service ka naam <b>MongoDB</b> rakhein aur public access off rakhein.
+      </p>
+      <p>
+        Private GitHub repo ke root mein extracted files upload karein. Railway ke isi project mein
+        <b>New → GitHub Repository</b> se repo select karein.
+      </p>
+      <small
+        >ZIP ko seedha upload mat karein. Dockerfile aur package.json repo kholte hi dikhne
+        chahiye.</small
+      >
+    </section>
+    <section>
+      <h2>2 &nbsp; Backend variables</h2>
+      <p>
+        Ye button pehli setup ke liye do random signing keys banata hai.
+        <b>GitHub service → Variables → Raw Editor</b> mein paste karke changes deploy karein. MongoDB
+        service mein paste mat karein.
+      </p>
+      <button id="copy">Copy setup variables</button><output id="status" aria-live="polite"></output>
+      <textarea
+        id="manual"
+        readonly
+        hidden
+        rows="7"
+        aria-label="Private deployment variables"
+      ></textarea>
+      <small
+        >Keys private rakhein. Inka screenshot ya GitHub commit na banayein. Setup ke baad clipboard
+        clear karein. Page dobara kholne par fresh keys banengi jo old login sessions invalidate kar
+        dengi.</small
+      >
+    </section>
+    <section>
+      <h2>3 &nbsp; Domain aur mobile app</h2>
+      <p>Deployment healthy hone par <b>Settings → Networking → Generate Domain</b> se URL lein.</p>
+      <label for="domain">Railway ka public domain</label>
+      <input
+        id="domain"
+        placeholder="your-service.up.railway.app"
+        autocapitalize="none"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button id="show">Show app URLs</button><output id="health" aria-live="polite"></output>
+      <textarea id="public" readonly hidden rows="4" aria-label="Public mobile environment"></textarea>
+      <small
+        >Health URL ko browser mein open karein. Response mein status up aur storage mongo hona chahiye.
+        Public variables mobile project ke apps/mobile/.env ke liye hain. App restart ya naya build
+        zaroori hai.</small
+      >
+    </section>
+    <section>
+      <h2>4 &nbsp; Pehla test</h2>
+      <p>
+        Pehle same Wi-Fi par try karein. Pehle phone par host aur doosre par viewer banein. Code enter
+        karne ke baad host request approve karega aur Android permission dega.
+      </p>
+      <small
+        >Default mode direct WebRTC hai. Agar network direct connection rokta hai toh README mein TURN
+        options dekhein. Yeh page koi deployment ya network request nahi karta.</small
+      >
+    </section>
+  </main>
+  <script>
+    const byId = (id) => document.getElementById(id)
+    const key = () =>
+      Array.from(crypto.getRandomValues(new Uint8Array(48)), (b) =>
+        b.toString(16).padStart(2, '0'),
+      ).join('')
+    let variables
+    byId('copy').onclick = async () => {
+      variables ??= [
+        'NODE_ENV=production',
+        'TRUST_PROXY=1',
+        'ICE_MODE=direct',
+        'JWT_SECRET=' + key(),
+        'JWT_REFRESH_SECRET=' + key(),
+        'MONGODB_URI=${{MongoDB.MONGO_URL}}',
+      ].join('\n')
+      try {
+        await navigator.clipboard.writeText(variables)
+        byId('status').textContent = 'Copied. Railway Raw Editor mein paste karein.'
+        byId('manual').hidden = true
+      } catch {
+        byId('manual').value = variables
+        byId('manual').hidden = false
+        byId('manual').select()
+        byId('status').textContent = 'Ctrl+C se copy karein. Neeche private keys hain.'
+      }
+    }
+    byId('show').onclick = () => {
+      const host = byId('domain')
+        .value.toLowerCase()
+        .trim()
+        .replace(/^https:\/\//, '')
+        .replace(/\/$/, '')
+      byId('public').hidden = true
+      if (!/^[a-z0-9-]+\.up\.railway\.app$/.test(host)) {
+        byId('health').textContent = 'Sirf .up.railway.app wala public domain enter karein.'
+        return
+      }
+      const url = 'https://' + host
+      byId('health').textContent = 'Health check → ' + url + '/api/health'
+      byId('public').value =
+        'EXPO_PUBLIC_API_URL=' +
+        url +
+        '/api\nEXPO_PUBLIC_SOCKET_URL=' +
+        url +
+        '\nEXPO_PUBLIC_RELAY_ONLY=false'
+      byId('public').hidden = false
+    }
+  </script>
+</html>

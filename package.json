@@ -1,0 +1,33 @@
+{
+  "name": "remote-link-railway",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22.14"
+  },
+  "scripts": {
+    "start": "node --import tsx apps/backend/src/server.ts",
+    "test": "node --import tsx --test apps/backend/src/tests/*.test.ts",
+    "typecheck": "tsc -p apps/backend",
+    "lint": "eslint apps packages"
+  },
+  "devDependencies": {
+    "typescript": "~5.9.3",
+    "tsx": "^4.21.0",
+    "@types/node": "^22.15.0",
+    "eslint": "^9.39.1",
+    "typescript-eslint": "^8.50.0",
+    "prettier": "^3.7.4",
+    "@eslint/js": "^9.39.1"
+  },
+  "overrides": {
+    "semver@7": "7.8.6",
+    "glob@13": "14.0.6",
+    "minimatch@10": "11.0.30",
+    "decode-uri-component": "0.5.1"
+  }
+}
